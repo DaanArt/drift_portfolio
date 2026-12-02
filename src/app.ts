@@ -19,7 +19,8 @@ export function startApp(root: HTMLElement, seq: Sequence, worlds: Record<string
   workLayer.className = 'work-layer'
   worldLayer.className = 'world-layer'
   Object.assign(workLayer.style, { position: 'fixed', inset: '0', zIndex: '1' })
-  Object.assign(worldLayer.style, { position: 'fixed', inset: '0', zIndex: '2' })
+  // the layer itself lets clicks through (it stays on top, empty, after a handoff); a world's own root takes them
+  Object.assign(worldLayer.style, { position: 'fixed', inset: '0', zIndex: '2', pointerEvents: 'none' })
   root.append(workLayer, worldLayer)
 
   let current: Current = { kind: 'none' }

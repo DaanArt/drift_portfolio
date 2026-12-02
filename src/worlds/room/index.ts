@@ -7,14 +7,22 @@ import { makeBlock, makeSplitBlock, shadeFaces, type Face } from './box.ts'
 import { brokenCanvas, concreteCanvas } from './concrete.ts'
 import { crackLevel1, crackLevel2, crackState, paintFace } from './cracks.ts'
 import { Effects } from './effects.ts'
-import { clampToBounds, computeGeometry, floorAt, kOf, toWorld, type Geometry } from './geometry.ts'
+import { clampToBounds, computeGeometry, floorAt, kOf, screenBounds, toWorld, type Geometry } from './geometry.ts'
 import { advance, centerProgress, mergeProgress, newStory, registerHit, stopStory, STORY } from './hero.ts'
 import { stepBodies, type Body } from './physics.ts'
 import { makeShadow, placeShadow } from './shadow.ts'
 import './room.css'
 
 declare global {
-  interface Window { __room?: { hit(): void; geometry(): Geometry; lastFrame(): Rect | null } }
+  interface Window { __room?: RoomTestHooks }
+}
+
+export interface RoomTestHooks {
+  hit(): void
+  geometry(): Geometry
+  lastFrame(): Rect | null
+  /** each live block's centre and the bounds it must stay in (test only) */
+  blocks(): { sx: number; sy: number; minX: number; maxX: number; minY: number; maxY: number }[]
 }
 
 interface Block extends Body { el: HTMLElement; faces: Face[]; shadow: HTMLElement; W: number; H: number; D: number; shake: number }
@@ -266,6 +274,7 @@ export const startRoom: StartWorld = ctx => {
       },
       geometry: () => g,
       lastFrame: () => lastFrame,
+      blocks: () => (story.phase === 'whole' ? bodies : decoys).map(b => ({ sx: b.sx, sy: b.sy, ...screenBounds(g, b.z, b.ext, b.hh) })),
     }
   }
 
@@ -289,7 +298,7 @@ export const startRoom: StartWorld = ctx => {
       if (ctx.debug.test) {
         // keep lastFrame readable for tests after the handoff
         const frameAtHandoff = lastFrame
-        window.__room = { hit() {}, geometry: () => g, lastFrame: () => frameAtHandoff }
+        window.__room = { hit() {}, geometry: () => g, lastFrame: () => frameAtHandoff, blocks: () => [] }
       }
     },
   }

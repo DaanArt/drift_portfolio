@@ -102,6 +102,14 @@ describe('startApp', () => {
     app.destroy()
   })
 
+  test('the empty world layer never blocks the work page', () => {
+    location.hash = '#/headsup'
+    const app = startApp(root, seq, { fake }, debug)
+    const layer = root.querySelector<HTMLElement>('.world-layer')!
+    expect(layer.style.pointerEvents).toBe('none')
+    app.destroy()
+  })
+
   test('going back to the world from a work starts it fresh', () => {
     location.hash = '#/headsup'
     const app = startApp(root, seq, { fake }, debug)
