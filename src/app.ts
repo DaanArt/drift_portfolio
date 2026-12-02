@@ -65,6 +65,8 @@ export function startApp(root: HTMLElement, seq: Sequence, worlds: Record<string
       work,
       debug,
       prepareHandoff(): HandoffTarget {
+        const none = { left: 0, top: 0, width: 0, height: 0 }
+        if (!alive) return { video: none, title: none }   // a stopped world gets nothing mounted
         const view = prepare()
         return { video: view.introRect(), title: view.titleRect() }
       },

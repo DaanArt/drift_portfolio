@@ -160,6 +160,8 @@ export const startRoom: StartWorld = ctx => {
   function startMerge() {
     target = ctx.prepareHandoff()
     s0 = toRect(head.getBoundingClientRect())
+    // take over the head's exact box in this same frame, so nothing jumps
+    Object.assign(merge.style, { left: s0.left + 'px', top: s0.top + 'px', width: s0.width + 'px', height: s0.height + 'px' })
     head.style.visibility = 'hidden'
     merge.style.display = 'block'
   }

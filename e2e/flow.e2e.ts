@@ -69,6 +69,31 @@ test('breaking the block hands over to HeadsUp', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('the merge never shows the head out of place', async ({ page }) => {
+  await page.goto('/?test#/')
+  await page.waitForTimeout(500)
+  // sample the merging head on every frame, right after the room has drawn it
+  await page.evaluate(() => {
+    const w = window as unknown as { __mergeFrames: { left: string; rect: number[] }[] }
+    w.__mergeFrames = []
+    const tick = () => {
+      const m = document.querySelector<HTMLElement>('.room .merge')
+      if (m && getComputedStyle(m).display !== 'none') {
+        const r = m.getBoundingClientRect()
+        w.__mergeFrames.push({ left: m.style.left, rect: [r.left, r.top, r.width, r.height] })
+      }
+      if (document.querySelector('.room')) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+  await breakOpen(page)
+  const frames = await page.evaluate(() => (window as unknown as { __mergeFrames: { left: string; rect: number[] }[] }).__mergeFrames)
+  expect(frames.length).toBeGreaterThan(10)
+  for (const f of frames) expect(f.left, `frame at ${f.rect.join(',')}`).not.toBe('')
+  const vp = page.viewportSize()!
+  expect(frames[0].rect[2]).toBeLessThan(vp.width * 0.5)
+})
+
 test('process and back', async ({ page }) => {
   await page.goto('/#/headsup')
   await page.getByRole('link', { name: 'Process' }).click()
@@ -79,6 +104,16 @@ test('process and back', async ({ page }) => {
   await expect(page).toHaveURL(/#\/headsup$/)
   await expect(page.locator('.work')).not.toHaveClass(/intro/)
   await expect(page.getByRole('slider')).toBeVisible()
+})
+
+test('only the room and the slider block browser gestures', async ({ page }) => {
+  await page.goto('/#/headsup/process')
+  expect(await page.evaluate(() => getComputedStyle(document.body).touchAction)).toBe('auto')
+  expect(await page.locator('.process-view').evaluate(e => getComputedStyle(e).touchAction)).toBe('auto')
+  expect(await page.locator('.stage').evaluate(e => getComputedStyle(e).touchAction)).toBe('none')
+  await page.goto('/#/')
+  await page.reload()
+  expect(await page.locator('.room').evaluate(e => getComputedStyle(e).touchAction)).toBe('none')
 })
 
 test('direct address', async ({ page }) => {

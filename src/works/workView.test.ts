@@ -70,6 +70,19 @@ describe('mountWork', () => {
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
   })
 
+  test('page chrome fades in after the handoff instead of popping in', async () => {
+    const view = mountWork(container, work, { ...opts, waiting: true })
+    expect(view.el.classList.contains('arriving')).toBe(true)
+    view.reveal()
+    await new Promise(r => setTimeout(r, 100))
+    expect(view.el.classList.contains('arriving')).toBe(false)
+  })
+
+  test('a direct visit shows the page chrome at once', () => {
+    const view = mountWork(container, work, opts)
+    expect(view.el.classList.contains('arriving')).toBe(false)
+  })
+
   test('no next link without a next world', () => {
     mountWork(container, work, opts)
     expect([...container.querySelectorAll('a')].some(a => a.textContent === 'Next')).toBe(false)

@@ -124,3 +124,7 @@
 .work .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .work .pair figure { margin: 0; }
 @media (max-width: 520px) { .work .pair { grid-template-columns: 1fr; } }
+
+/* arriving from a world: links and Skip fade in after the handoff instead of popping in */
+.work .nav-link, .work .skip { transition: color .2s, opacity 1.2s ease; }
+.work.arriving .nav-link, .work.arriving .skip { opacity: 0; }

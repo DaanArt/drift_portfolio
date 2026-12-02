@@ -66,7 +66,7 @@ export function mountWork(container: HTMLElement, work: WorkContent, opts: WorkO
 
   root.append(toProcess, processView, frame, caption)
   if (opts.nextHref) root.appendChild(el('a', { class: 'nav-link next', href: opts.nextHref }, COPY.next))
-  if (opts.waiting) root.style.visibility = 'hidden'
+  if (opts.waiting) { root.style.visibility = 'hidden'; root.classList.add('arriving') }
   container.appendChild(root)
 
   // Slider
@@ -117,6 +117,8 @@ export function mountWork(container: HTMLElement, work: WorkContent, opts: WorkO
     reveal() {
       root.style.visibility = ''
       play()
+      // the world's last frame showed only the head and the title: fade the rest of the page in
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('arriving')))
     },
     setProcess(on: boolean) {
       root.classList.toggle('on-process', on)

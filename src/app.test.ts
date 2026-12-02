@@ -102,6 +102,17 @@ describe('startApp', () => {
     app.destroy()
   })
 
+  test('prepareHandoff after stop mounts nothing', () => {
+    const app = startApp(root, seq, { fake }, debug)
+    const ctx = started[0]
+    go('#/headsup/process')
+    expect(workRoots()).toHaveLength(1)
+    const target = ctx.prepareHandoff()
+    expect(target.video).toEqual({ left: 0, top: 0, width: 0, height: 0 })
+    expect(workRoots()).toHaveLength(1)
+    app.destroy()
+  })
+
   test('the empty world layer never blocks the work page', () => {
     location.hash = '#/headsup'
     const app = startApp(root, seq, { fake }, debug)
